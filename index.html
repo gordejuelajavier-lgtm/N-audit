@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1D9E75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nasei Auditoría">
+<link rel="manifest" href="manifest.json">
+<title>Nasei · Auditoría de campo</title>
+<style>
+  :root {
+    --verde:#1D9E75;--verde-oscuro:#0F6E56;--verde-claro:#E1F5EE;--verde-texto:#085041;
+    --azul:#185FA5;--azul-claro:#E6F1FB;--azul-texto:#0C447C;
+    --amber:#BA7517;--amber-claro:#FAEEDA;--amber-texto:#633806;
+    --rojo:#E24B4A;--rojo-claro:#FCEBEB;--rojo-texto:#791F1F;
+    --gris-bg:#F7F6F2;--gris-borde:#E2E0D8;--gris-texto:#5F5E5A;
+    --negro:#1A1A18;--blanco:#FFFFFF;--radio:10px;--radio-lg:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--gris-bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--negro)}
+
+  .header{background:var(--verde);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .header-left{display:flex;flex-direction:column;gap:2px}
+  .header-marca{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .header-titulo{font-size:16px;font-weight:600}
+  .header-proyecto{font-size:12px;opacity:.8;margin-top:1px}
+  .btn-exportar{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .btn-exportar:active{background:rgba(255,255,255,0.28)}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;margin:12px 12px 0;background:var(--blanco);border:1px solid var(--gris-borde);border-radius:var(--radio-lg);overflow:hidden}
+  .tab{flex:1;padding:10px 6px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;color:var(--gris-texto);border:none;background:none;transition:background .15s,color .15s}
+  .tab.activo{background:var(--verde-claro);color:var(--verde-texto)}
+  .tab-panel{display:none}
+  .tab-panel.activo{display:block}
+
+  .main{padding:10px 12px 100px}
+
+  .banner-proyecto{background:var(--blanco);border:1px solid var(--gris-borde);border-radius:var(--radio-lg);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .banner-proyecto input{flex:1;border:none;outline:none;font-size:14px;font-weight:500;color:var(--negro);background:transparent}
+  .banner-proyecto input::placeholder{color:#aaa;font-weight:400}
+  .banner-icono{font-size:18px;color:var(--verde);flex-shrink:0}
+
+  .contador-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+  .contador-label{font-size:12px;color:var(--gris-texto);font-weight:500}
+  .contador-num{font-size:12px;color:var(--verde);font-weight:600}
+
+  /* TARJETA RECINTO */
+  .recinto-card{background:var(--blanco);border:1px solid var(--gris-borde);border-radius:var(--radio-lg);margin-bottom:10px;overflow:hidden}
+  .recinto-card.activo{border-color:var(--verde);box-shadow:0 0 0 2px rgba(29,158,117,0.12)}
+  .recinto-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none}
+  .recinto-num{width:28px;height:28px;border-radius:50%;background:var(--verde-claro);color:var(--verde-texto);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .recinto-nombre-wrap{flex:1;min-width:0}
+  .recinto-nombre{font-size:14px;font-weight:600;color:var(--negro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recinto-resumen{font-size:11px;color:var(--gris-texto);margin-top:2px}
+  .recinto-chevron{color:var(--gris-texto);transition:transform .2s;flex-shrink:0}
+  .recinto-card.activo .recinto-chevron{transform:rotate(180deg);color:var(--verde)}
+  .recinto-body{display:none;padding:0 14px 14px;border-top:1px solid var(--gris-borde)}
+  .recinto-card.activo .recinto-body{display:block}
+
+  /* TARJETA EQUIPO GENERADOR — color azul */
+  .gen-card{background:var(--blanco);border:1px solid var(--gris-borde);border-radius:var(--radio-lg);margin-bottom:10px;overflow:hidden}
+  .gen-card.activo{border-color:var(--azul);box-shadow:0 0 0 2px rgba(24,95,165,0.10)}
+  .gen-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none}
+  .gen-num{width:28px;height:28px;border-radius:8px;background:var(--azul-claro);color:var(--azul-texto);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .gen-nombre-wrap{flex:1;min-width:0}
+  .gen-nombre{font-size:14px;font-weight:600;color:var(--negro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gen-resumen{font-size:11px;color:var(--gris-texto);margin-top:2px}
+  .gen-chevron{color:var(--gris-texto);transition:transform .2s;flex-shrink:0}
+  .gen-card.activo .gen-chevron{transform:rotate(180deg);color:var(--azul)}
+  .gen-body{display:none;padding:0 14px 14px;border-top:1px solid var(--gris-borde)}
+  .gen-card.activo .gen-body{display:block}
+
+  /* CAMPOS COMUNES */
+  .nombre-input{width:100%;border:1px solid var(--gris-borde);border-radius:var(--radio);padding:8px 10px;font-size:14px;font-weight:500;color:var(--negro);margin-top:12px;margin-bottom:10px;background:var(--gris-bg);outline:none}
+  .nombre-input:focus{border-color:var(--verde);background:#fff}
+  .nombre-input.azul:focus{border-color:var(--azul);background:#fff}
+
+  .seccion-titulo{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gris-texto);margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+  .seccion-titulo::after{content:'';flex:1;height:1px;background:var(--gris-borde)}
+
+  /* GRID CAMPOS GENERADOR */
+  .gen-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .gen-field{display:flex;flex-direction:column;gap:4px}
+  .gen-field.full{grid-column:1/-1}
+  .field-label{font-size:11px;font-weight:500;color:var(--gris-texto);text-transform:uppercase;letter-spacing:.04em}
+  .field-input,.field-select{border:1px solid var(--gris-borde);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--negro);background:var(--gris-bg);outline:none;width:100%;font-family:inherit}
+  .field-input:focus,.field-select:focus{border-color:var(--azul);background:#fff}
+  .field-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235F5E5A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+  .field-textarea{border:1px solid var(--gris-borde);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--negro);background:var(--gris-bg);outline:none;width:100%;resize:none;height:60px;font-family:inherit}
+  .field-textarea:focus{border-color:var(--azul);background:#fff}
+
+  /* CHECKBOXES POTENCIA */
+  .pot-checks{display:flex;gap:12px;margin-bottom:6px}
+  .pot-check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--negro);cursor:pointer}
+  .pot-check input{width:16px;height:16px;accent-color:var(--azul);cursor:pointer}
+  .pot-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pot-row{display:flex;flex-direction:column;gap:4px}
+
+  /* ITEMS RECINTO */
+  .item-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+  .item-row.con-potencia{grid-template-columns:1fr auto auto auto}
+  .item-select{border:1px solid var(--gris-borde);border-radius:8px;padding:7px 8px;font-size:13px;color:var(--negro);background:var(--gris-bg);outline:none;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235F5E5A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+  .item-select:focus{border-color:var(--verde);background:#fff}
+  .cant-input{width:52px;border:1px solid var(--gris-borde);border-radius:8px;padding:7px 6px;font-size:13px;text-align:center;color:var(--negro);background:var(--gris-bg);outline:none}
+  .cant-input:focus{border-color:var(--verde);background:#fff}
+  .pot-input{width:68px;border:1px solid var(--gris-borde);border-radius:8px;padding:7px 6px;font-size:13px;text-align:right;color:var(--negro);background:var(--gris-bg);outline:none}
+  .pot-input:focus{border-color:var(--amber);background:#fff}
+  .unidad{font-size:11px;color:var(--gris-texto);align-self:center;white-space:nowrap}
+  .btn-del{width:30px;height:30px;border:none;background:none;color:#ccc;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0;padding:0}
+  .btn-del:active{background:var(--rojo-claro);color:var(--rojo)}
+  .btn-anadir{display:flex;align-items:center;gap:6px;border:1px dashed var(--gris-borde);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--gris-texto);background:none;cursor:pointer;width:100%;margin-top:4px}
+  .btn-anadir:active{border-color:var(--verde);color:var(--verde);background:var(--verde-claro)}
+  .obs-input{width:100%;border:1px solid var(--gris-borde);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--negro);background:var(--gris-bg);resize:none;height:64px;outline:none;font-family:inherit;margin-top:4px}
+  .obs-input:focus{border-color:var(--verde);background:#fff}
+
+  .btn-del-card{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--rojo-claro);border-radius:8px;padding:7px;font-size:12px;color:var(--rojo-texto);background:var(--rojo-claro);cursor:pointer;width:100%;margin-top:14px}
+  .btn-del-card:active{background:#f09595}
+
+  /* BOTÓN VOZ */
+  .btn-voz{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border-radius:10px;border:1.5px dashed #1D9E75;background:var(--verde-claro);color:var(--verde-texto);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;transition:all .15s}
+  .btn-voz:active,.btn-voz.escuchando{background:var(--verde);color:#fff;border-style:solid}
+  .btn-voz.escuchando{animation:pulse-voz 1.2s infinite}
+  @keyframes pulse-voz{0%,100%{box-shadow:0 0 0 0 rgba(29,158,117,0.4)}50%{box-shadow:0 0 0 8px rgba(29,158,117,0)}}
+
+  /* MODAL VOZ RESULTADO */
+  .voz-resultado{background:var(--gris-bg);border:1px solid var(--gris-borde);border-radius:10px;padding:12px;margin-bottom:12px;min-height:60px;font-size:13px;color:var(--negro);line-height:1.6}
+  .voz-transcripcion{font-size:11px;color:var(--gris-texto);font-style:italic;margin-bottom:8px;line-height:1.5}
+  .voz-items{display:flex;flex-direction:column;gap:6px}
+  .voz-item{display:flex;align-items:center;gap:8px;background:var(--blanco);border:1px solid var(--gris-borde);border-radius:8px;padding:8px 10px;font-size:13px}
+  .voz-item.ok{border-color:#1D9E75;background:var(--verde-claro)}
+  .voz-item.warn{border-color:var(--amber);background:var(--amber-claro)}
+  .voz-item-ico{font-size:16px;flex-shrink:0}
+  .voz-item-txt{flex:1;font-size:12px;line-height:1.4}
+  .voz-item-txt strong{font-weight:600;display:block}
+  .voz-estado{font-size:11px;color:var(--gris-texto);text-align:center;padding:8px}
+  .modal-voz{background:var(--blanco);border-radius:20px 20px 0 0;padding:20px 16px 36px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+
+  .fab{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--verde);color:#fff;border:none;border-radius:28px;padding:14px 24px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(29,158,117,0.35);white-space:nowrap;z-index:50}
+  .fab:active{background:var(--verde-oscuro);transform:translateX(-50%) scale(0.97)}
+  .fab.azul{background:var(--azul);box-shadow:0 4px 16px rgba(24,95,165,0.3)}
+  .fab.azul:active{background:#0c447c;transform:translateX(-50%) scale(0.97)}
+  .fab-group{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:50;white-space:nowrap}
+
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:flex-end;justify-content:center}
+  .modal-overlay.visible{display:flex}
+  .modal{background:var(--blanco);border-radius:20px 20px 0 0;padding:20px 16px 36px;width:100%;max-width:480px}
+  .modal-handle{width:36px;height:4px;background:var(--gris-borde);border-radius:2px;margin:0 auto 16px}
+  .modal-titulo{font-size:16px;font-weight:600;margin-bottom:6px}
+  .modal-sub{font-size:13px;color:var(--gris-texto);margin-bottom:18px;line-height:1.5}
+  .modal-pre{background:var(--gris-bg);border:1px solid var(--gris-borde);border-radius:10px;padding:12px;font-size:11px;font-family:monospace;white-space:pre;overflow-x:auto;max-height:200px;overflow-y:auto;margin-bottom:14px;color:var(--negro)}
+  .modal-btns{display:flex;gap:8px}
+  .modal-btn{flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--gris-borde);background:var(--blanco);color:var(--negro)}
+  .modal-btn.primary{background:var(--verde);color:#fff;border-color:var(--verde-oscuro)}
+  .modal-btn:active{opacity:.85}
+
+  .vacio{text-align:center;padding:40px 20px;color:var(--gris-texto)}
+  .vacio-icono{font-size:36px;margin-bottom:10px}
+  .vacio-texto{font-size:14px;line-height:1.5}
+
+  /* INDICADOR GUARDADO */
+  .save-dot{width:8px;height:8px;border-radius:50%;background:#5fcba0;display:inline-block;margin-left:6px;vertical-align:middle;transition:background .3s,transform .2s}
+  .save-dot.guardando{background:#f0c060;transform:scale(1.3)}
+  .save-dot.error{background:var(--rojo)}
+  .save-label{font-size:10px;opacity:.7;margin-left:3px;vertical-align:middle}
+
+  /* BOTÓN DUPLICAR */
+  .btn-dup-recinto{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--azul-claro);border-radius:8px;padding:7px;font-size:12px;color:var(--azul-texto);background:var(--azul-claro);cursor:pointer;width:100%;margin-top:8px}
+  .btn-dup-recinto:active{background:#c5dcf5}
+
+  /* PANEL FRECUENTES */
+  .frecuentes-panel{background:var(--gris-bg);border:1px solid var(--gris-borde);border-radius:10px;padding:10px 10px 6px;margin-bottom:6px}
+  .frecuentes-titulo{font-size:11px;font-weight:600;color:var(--gris-texto);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .frecuentes-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:var(--blanco);border:1px solid var(--gris-borde);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--negro);cursor:pointer;transition:border-color .12s,background .12s;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .chip:active{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-texto)}
+  .chip-pot{font-size:10px;color:var(--gris-texto);background:var(--gris-bg);border-radius:10px;padding:1px 5px;flex-shrink:0}
+  .chip-cnt{font-size:10px;color:var(--amber-texto);background:var(--amber-claro);border-radius:10px;padding:1px 5px;flex-shrink:0}
+
+  /* MODAL SESIÓN */
+  .modal-section{margin-bottom:16px}
+  .modal-section-title{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gris-texto);margin-bottom:8px}
+  .session-btns{display:flex;gap:8px}
+  .session-btn{flex:1;padding:10px 8px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--gris-borde);background:var(--blanco);color:var(--negro);display:flex;align-items:center;justify-content:center;gap:6px}
+  .session-btn:active{opacity:.8}
+  .session-btn.guardar{background:var(--azul-claro);color:var(--azul-texto);border-color:var(--azul)}
+  .session-btn.cargar{background:var(--amber-claro);color:var(--amber-texto);border-color:var(--amber)}
+  .session-btn.nueva{background:var(--rojo-claro);color:var(--rojo-texto);border-color:var(--rojo)}
+  .session-info{font-size:12px;color:var(--gris-texto);background:var(--gris-bg);border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.5}
+  .divider-modal{border:none;border-top:1px solid var(--gris-borde);margin:16px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="header-marca">Nasei Ingeniería</span>
+    <span class="header-titulo">Auditoría de campo <span class="save-dot" id="save-dot" title="Estado de guardado"></span><span class="save-label" id="save-label">guardado</span></span>
+    <span class="header-proyecto" id="h-proyecto">sin nombre de proyecto</span>
+  </div>
+  <button class="btn-exportar" onclick="abrirExportar()">Exportar / Sesión</button>
+</div>
+
+<div class="tabs">
+  <button class="tab activo" onclick="mostrarTab('recintos',this)">🏢 Recintos</button>
+  <button class="tab" onclick="mostrarTab('generadores',this)">⚙️ Equipos generadores</button>
+</div>
+
+<div class="main">
+
+  <div class="banner-proyecto">
+    <span class="banner-icono">📋</span>
+    <input type="text" id="inp-proyecto" placeholder="Nombre del proyecto / cliente..." oninput="actualizarProyecto()">
+  </div>
+
+  <!-- TAB RECINTOS -->
+  <div id="tab-recintos" class="tab-panel activo">
+    <div class="contador-bar">
+      <span class="contador-label" id="lbl-recintos">0 recintos</span>
+      <span class="contador-num" id="lbl-items">0 elementos</span>
+    </div>
+    <div id="lista-recintos">
+      <div class="vacio"><div class="vacio-icono">🏢</div><div class="vacio-texto">Pulsa el botón para añadir<br>el primer recinto</div></div>
+    </div>
+  </div>
+
+  <!-- TAB GENERADORES -->
+  <div id="tab-generadores" class="tab-panel">
+    <div class="contador-bar">
+      <span class="contador-label" id="lbl-generadores">0 equipos generadores</span>
+      <span class="contador-num"></span>
+    </div>
+    <div id="lista-generadores">
+      <div class="vacio"><div class="vacio-icono">⚙️</div><div class="vacio-texto">Añade calderas, enfriadoras,<br>unidades exteriores, climatizadoras...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB RECINTOS -->
+<div class="fab-group" id="fab-recintos">
+  <button class="fab" onclick="añadirRecinto()">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3v12M3 9h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Nuevo recinto
+  </button>
+</div>
+
+<!-- FAB GENERADORES -->
+<div class="fab-group" id="fab-generadores" style="display:none">
+  <button class="fab azul" onclick="añadirGenerador()">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3v12M3 9h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Nuevo equipo generador
+  </button>
+</div>
+
+<!-- MODAL VOZ -->
+<div class="modal-overlay" id="modal-voz">
+  <div class="modal-voz">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo" id="voz-titulo">🎙️ Dictado de campo</div>
+    <div style="font-size:12px;color:var(--gris-texto);margin-bottom:14px;line-height:1.5">Habla con naturalidad: <em>"tres downlights LED de 18W"</em>, <em>"dos radiadores de aluminio"</em>, <em>"un split mural"</em>...</div>
+
+    <button class="btn-voz" id="btn-mic" onclick="toggleVoz()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="6" y="1" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M3 9a6 6 0 0012 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="15" x2="9" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span id="btn-mic-txt">Pulsar para hablar</span>
+    </button>
+
+    <div class="voz-resultado" id="voz-resultado">
+      <div class="voz-estado" id="voz-estado">Esperando...</div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="cerrarVoz()">Cancelar</button>
+      <button class="modal-btn primary" id="btn-voz-confirmar" onclick="confirmarVoz()" disabled>Añadir al recinto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EXPORTAR + SESIÓN -->
+<div class="modal-overlay" id="modal-exportar">
+  <div class="modal">
+    <div class="modal-handle"></div>
+
+    <!-- SESIÓN -->
+    <div class="modal-section">
+      <div class="modal-section-title">💾 Sesión</div>
+      <div class="session-info" id="session-info">Cargando estado...</div>
+      <div class="session-btns">
+        <button class="session-btn guardar" onclick="guardarSesionJSON()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 2h8l3 3v8a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.4"/><path d="M5 13V8h5v5M5 2v3h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Guardar JSON
+        </button>
+        <button class="session-btn cargar" onclick="cargarSesionJSON()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 10V3M4 6.5l3.5-3.5L11 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11v1a1 1 0 001 1h9a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Cargar JSON
+        </button>
+        <button class="session-btn nueva" onclick="nuevaSesion()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M4 7.5h7M7.5 4l3.5 3.5L7.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Nueva
+        </button>
+      </div>
+    </div>
+
+    <hr class="divider-modal">
+
+    <!-- CSV -->
+    <div class="modal-section">
+      <div class="modal-section-title">📊 Exportar CSV para Excel</div>
+      <div class="modal-btns">
+        <button class="modal-btn" onclick="cerrarExportar()">Cerrar</button>
+        <button class="modal-btn primary" id="btn-csv" onclick="descargarCSV()">Descargar CSV</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="onFileLoaded(event)">
+
+<script>
+const TIPO_LUMIN=['Pantalla 60×60','Pantalla 60×120','Pantalla 30×60','Pantalla 30×120','Downlight','Aplique pared','Estanca','Tira/banda','Campana industrial','Proyector/foco','Fluorescente regleta','Bombilla (casquillo)','Otro'];
+const TEC_LUMIN=['LED','Fluorescente 1×18W','Fluorescente 2×18W','Fluorescente 4×18W','Fluorescente 1×36W','Fluorescente 2×36W','Fluorescente 2×58W','Fluorescente 3×36W','Fluorescente 2×26W','Fluorescente 1×26W','BC (bajo consumo)','Incandescente','Halógeno','Vapor de sodio','Vapor de mercurio','Sin identificar'];
+const RADIAT=['Radiador de agua (hierro)','Radiador de agua (aluminio)','Radiador de agua (panel)','Toallero'];
+const CLIMAS=['Split mural','Split cassette','Split conductos','Fancoil','UTA/UTAW','Bomba de calor conductos','VRF/VRV interior','Radiador eléctrico','Suelo radiante eléctrico'];
+const OTROS=['Ordenador de sobremesa','Ordenador portátil','Monitor','Impresora','Fotocopiadora','Servidor/NAS','Máquina de café','Cafetera eléctrica','Frigorífico','Microondas','Televisión','Pantalla/proyector','Motor / bomba','Compresor','Otro equipo'];
+const TIPOS_GEN=['Caldera de gas','Caldera de gasoil','Caldera de biomasa','Caldera eléctrica','Bomba de calor aire-agua','Bomba de calor agua-agua','Enfriadora (chiller)','Torre de refrigeración','Unidad exterior VRF/VRV','Climatizadora/UTA central','Recuperador de calor','Grupo electrógeno','Planta solar FV','Captadores solares térmicos','Otro equipo generador'];
+
+const LS_KEY='nasei_auditoria_v1';
+let recintos=[], generadores=[], contadorR=0, contadorG=0;
+let tabActual='recintos';
+let saveTimer=null;
+
+/* =========== PERSISTENCIA =========== */
+function estadoActual(){
+  return {
+    proyecto: document.getElementById('inp-proyecto').value,
+    recintos, generadores, contadorR, contadorG,
+    ts: Date.now()
+  };
+}
+
+function guardarLocal(){
+  const dot=document.getElementById('save-dot');
+  const lbl=document.getElementById('save-label');
+  dot.className='save-dot guardando';
+  lbl.textContent='guardando...';
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(estadoActual()));
+    setTimeout(()=>{dot.className='save-dot';lbl.textContent='guardado';},600);
+  }catch(e){
+    dot.className='save-dot error';lbl.textContent='error al guardar';
+  }
+}
+
+function autoguardar(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(guardarLocal, 800);
+}
+
+function cargarLocal(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    document.getElementById('inp-proyecto').value=d.proyecto||'';
+    actualizarProyecto();
+    recintos=d.recintos||[];
+    generadores=d.generadores||[];
+    contadorR=d.contadorR||recintos.length;
+    contadorG=d.contadorG||generadores.length;
+    return d;
+  }catch(e){return false;}
+}
+
+function guardarSesionJSON(){
+  const datos=estadoActual();
+  const proy=(datos.proyecto||'auditoria').replace(/\s+/g,'-').replace(/[^a-zA-Z0-9_\-áéíóúñÁÉÍÓÚÑ]/g,'');
+  const fecha=new Date().toISOString().slice(0,10);
+  const blob=new Blob([JSON.stringify(datos,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`nasei-auditoria-${proy}-${fecha}.json`;a.click();
+  URL.revokeObjectURL(a.href);
+  const btn=document.querySelector('.session-btn.guardar');
+  btn.textContent='✓ Guardado';setTimeout(()=>btn.innerHTML='<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 2h8l3 3v8a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.4"/><path d="M5 13V8h5v5M5 2v3h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Guardar JSON',1500);
+}
+
+function cargarSesionJSON(){document.getElementById('file-input').click();}
+
+function onFileLoaded(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!confirm('¿Cargar esta sesión? Se reemplazará lo que hay ahora.'))return;
+      document.getElementById('inp-proyecto').value=d.proyecto||'';
+      actualizarProyecto();
+      recintos=d.recintos||[];generadores=d.generadores||[];
+      contadorR=d.contadorR||recintos.length;contadorG=d.contadorG||generadores.length;
+      renderListaRecintos();renderListaGeneradores();
+      actualizarContadorRecintos();actualizarContadorGeneradores();
+      guardarLocal();
+      cerrarExportar();
+    }catch(err){alert('Archivo no válido. Asegúrate de cargar un JSON generado por esta aplicación.');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function nuevaSesion(){
+  if(!confirm('¿Empezar una auditoría nueva? Se perderá lo que no hayas guardado como JSON.'))return;
+  recintos=[];generadores=[];contadorR=0;contadorG=0;
+  document.getElementById('inp-proyecto').value='';actualizarProyecto();
+  localStorage.removeItem(LS_KEY);
+  renderListaRecintos();renderListaGeneradores();
+  actualizarContadorRecintos();actualizarContadorGeneradores();
+  cerrarExportar();
+}
+
+function actualizarInfoSesion(){
+  const raw=localStorage.getItem(LS_KEY);
+  const el=document.getElementById('session-info');
+  if(!raw){el.textContent='No hay sesión guardada en este dispositivo.';return;}
+  try{
+    const d=JSON.parse(raw);
+    const ts=new Date(d.ts);
+    const ahora=new Date();
+    const diff=Math.round((ahora-ts)/60000);
+    const cuando=diff<1?'hace menos de 1 min':diff<60?`hace ${diff} min`:diff<1440?`hace ${Math.round(diff/60)} h`:`hace ${Math.round(diff/1440)} días`;
+    const proy=d.proyecto||'sin nombre';
+    const nr=(d.recintos||[]).length;const ng=(d.generadores||[]).length;
+    el.innerHTML=`<strong>${proy}</strong> · guardado automáticamente ${cuando}<br>${nr} recinto${nr!==1?'s':''} · ${ng} equipo${ng!==1?'s generadores':' generador'}`;
+  }catch{el.textContent='Sesión guardada (no se puede leer el detalle).';}}
+
+
+function mostrarTab(tab,btnEl){
+  tabActual=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('activo'));
+  btnEl.classList.add('activo');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('activo'));
+  document.getElementById('tab-'+tab).classList.add('activo');
+  document.getElementById('fab-recintos').style.display=tab==='recintos'?'flex':'none';
+  document.getElementById('fab-generadores').style.display=tab==='generadores'?'flex':'none';
+}
+
+function actualizarProyecto(){
+  const v=document.getElementById('inp-proyecto').value.trim();
+  document.getElementById('h-proyecto').textContent=v||'sin nombre de proyecto';
+  autoguardar();
+}
+
+/* =========== FRECUENTES =========== */
+// Builds frequency map from all recintos for a given section type
+function getFrecuentes(tipo, excluirRecId){
+  const freq={};
+  recintos.filter(r=>r.id!==excluirRecId).forEach(r=>{
+    r[tipo].forEach(item=>{
+      if(!item.tipo_eq)return;
+      const key=tipo==='lumin'
+        ?(item.tipo_eq+'||'+(item.tec_lumin||'')+'||'+(item.pot||''))
+        :(item.tipo_eq+'||'+(item.pot||''));
+      if(!freq[key])freq[key]={tipo_eq:item.tipo_eq,tec_lumin:item.tec_lumin||'',pot:item.pot||'',cnt:0};
+      freq[key].cnt++;
+    });
+  });
+  return Object.values(freq).sort((a,b)=>b.cnt-a.cnt).slice(0,6);
+}
+
+function renderFrecuentes(cont, rec, tipo, conPot){
+  const lista=getFrecuentes(tipo, rec.id);
+  if(!lista.length)return;
+  const panel=document.createElement('div');panel.className='frecuentes-panel';
+  const tit=document.createElement('div');tit.className='frecuentes-titulo';
+  tit.innerHTML=`<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v3M6.5 9v3M1 6.5h3M9 6.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Usados en otros recintos — toca para añadir`;
+  panel.appendChild(tit);
+  const chips=document.createElement('div');chips.className='frecuentes-chips';
+  lista.forEach(f=>{
+    const chip=document.createElement('button');chip.type='button';chip.className='chip';
+    const nombre=document.createElement('span');
+    nombre.textContent=tipo==='lumin'&&f.tec_lumin ? f.tipo_eq+' · '+f.tec_lumin : f.tipo_eq;
+    chip.appendChild(nombre);
+    if(conPot&&f.pot){const bp=document.createElement('span');bp.className='chip-pot';bp.textContent=f.pot+'W';chip.appendChild(bp);}
+    if(f.cnt>1){const bc=document.createElement('span');bc.className='chip-cnt';bc.textContent='×'+f.cnt;chip.appendChild(bc);}
+    chip.onclick=()=>{
+      const newItem=tipo==='lumin'
+        ?{id:'i'+Date.now()+Math.random(),tipo_eq:f.tipo_eq,tec_lumin:f.tec_lumin,cant:1,pot:f.pot}
+        :{id:'i'+Date.now()+Math.random(),tipo_eq:f.tipo_eq,cant:1,pot:f.pot};
+      rec[tipo].push(newItem);
+      renderCuerpo(rec.id);actualizarResumenRecinto(rec.id);actualizarContadorRecintos();autoguardar();
+    };
+    chips.appendChild(chip);
+  });
+  panel.appendChild(chips);
+  cont.appendChild(panel);
+}
+
+/* =========== DUPLICAR RECINTO =========== */
+function duplicarRecinto(id){
+  const src=getRec(id);
+  contadorR++;
+  const newId='r'+Date.now();
+  const copia={
+    id:newId, num:contadorR,
+    nombre: src.nombre ? src.nombre+' (copia)' : 'Recinto '+contadorR,
+    lumin: src.lumin.map(i=>({...i,id:'i'+Date.now()+Math.random()})),
+    radiat: src.radiat.map(i=>({...i,id:'i'+Date.now()+Math.random()})),
+    climas: src.climas.map(i=>({...i,id:'i'+Date.now()+Math.random()})),
+    otros: src.otros.map(i=>({...i,id:'i'+Date.now()+Math.random()})),
+    obs: src.obs
+  };
+  const idx=recintos.findIndex(r=>r.id===id);
+  recintos.splice(idx+1,0,copia);
+  // renumber
+  recintos.forEach((r,i)=>r.num=i+1);
+  contadorR=recintos.length;
+  renderListaRecintos();actualizarContadorRecintos();autoguardar();
+  setTimeout(()=>{
+    const card=document.getElementById('card-'+newId);
+    if(card){card.classList.add('activo');card.scrollIntoView({behavior:'smooth',block:'center'});const ni=card.querySelector('.nombre-input');if(ni)ni.focus();}
+  },60);
+}
+
+/* =========== RECINTOS =========== */
+function añadirRecinto(){
+  contadorR++;
+  const id='r'+Date.now();
+  const rec={id,num:contadorR,nombre:'',lumin:[],radiat:[],climas:[],otros:[],obs:''};
+  recintos.push(rec);
+  renderListaRecintos();
+  setTimeout(()=>{
+    const card=document.getElementById('card-'+id);
+    if(card){card.classList.add('activo');const ni=card.querySelector('.nombre-input');if(ni)ni.focus();card.scrollIntoView({behavior:'smooth',block:'center'});}
+  },50);
+  actualizarContadorRecintos();autoguardar();
+}
+
+function eliminarRecinto(id){
+  if(!confirm('¿Eliminar este recinto?'))return;
+  recintos=recintos.filter(r=>r.id!==id);
+  recintos.forEach((r,i)=>r.num=i+1);
+  contadorR=recintos.length;
+  renderListaRecintos();actualizarContadorRecintos();autoguardar();
+}
+
+function toggleRecinto(id){
+  const card=document.getElementById('card-'+id);
+  const era=card.classList.contains('activo');
+  document.querySelectorAll('.recinto-card').forEach(c=>c.classList.remove('activo'));
+  if(!era)card.classList.add('activo');
+}
+
+function getRec(id){return recintos.find(r=>r.id===id)}
+
+function añadirItem(id,tipo){
+  const rec=getRec(id);
+  const item=tipo==='lumin'
+    ?{id:'i'+Date.now()+Math.random(),tipo_eq:'',tec_lumin:'',cant:1,pot:''}
+    :{id:'i'+Date.now()+Math.random(),tipo_eq:'',cant:1,pot:''};
+  rec[tipo].push(item);
+  renderCuerpo(id);actualizarContadorRecintos();autoguardar();
+}
+
+function eliminarItem(recId,tipo,itemId){
+  const rec=getRec(recId);
+  rec[tipo]=rec[tipo].filter(i=>i.id!==itemId);
+  renderCuerpo(recId);actualizarResumenRecinto(recId);actualizarContadorRecintos();autoguardar();
+}
+
+function actualizarResumenRecinto(id){
+  const rec=getRec(id);
+  const card=document.getElementById('card-'+id);
+  if(!card)return;
+  const partes=[];
+  if(rec.lumin.length)partes.push(rec.lumin.reduce((a,i)=>a+(parseInt(i.cant)||1),0)+' luminarias');
+  if(rec.radiat.length)partes.push(rec.radiat.reduce((a,i)=>a+(parseInt(i.cant)||1),0)+' radiadores');
+  if(rec.climas.length)partes.push(rec.climas.reduce((a,i)=>a+(parseInt(i.cant)||1),0)+' u.clima');
+  if(rec.otros.length)partes.push(rec.otros.reduce((a,i)=>a+(parseInt(i.cant)||1),0)+' otros');
+  card.querySelector('.recinto-resumen').textContent=partes.length?partes.join(' · '):'Sin elementos aún';
+}
+
+function actualizarContadorRecintos(){
+  const nr=recintos.length;
+  const ne=recintos.reduce((a,r)=>a+r.lumin.reduce((s,i)=>s+(parseInt(i.cant)||1),0)+r.radiat.reduce((s,i)=>s+(parseInt(i.cant)||1),0)+r.climas.reduce((s,i)=>s+(parseInt(i.cant)||1),0)+r.otros.reduce((s,i)=>s+(parseInt(i.cant)||1),0),0);
+  document.getElementById('lbl-recintos').textContent=nr+(nr===1?' recinto':' recintos');
+  document.getElementById('lbl-items').textContent=ne+(ne===1?' elemento':' elementos');
+}
+
+function makeSelect(opciones,valor,onch){
+  const s=document.createElement('select');s.className='item-select';
+  const o0=document.createElement('option');o0.value='';o0.textContent='— tipo —';s.appendChild(o0);
+  opciones.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(o===valor)op.selected=true;s.appendChild(op);});
+  s.onchange=()=>onch(s.value);return s;
+}
+
+function renderItemsSeccion(cont,rec,tipo,opciones,conPot){
+  rec[tipo].forEach(item=>{
+    const row=document.createElement('div');row.className='item-row'+(conPot?' con-potencia':'');
+    const sel=makeSelect(opciones,item.tipo_eq,v=>{item.tipo_eq=v;actualizarResumenRecinto(rec.id);autoguardar()});row.appendChild(sel);
+    if(conPot){
+      const pi=document.createElement('input');pi.type='number';pi.min='0';pi.step='1';pi.className='pot-input';pi.value=item.pot;pi.placeholder='W';pi.onchange=()=>{item.pot=pi.value;autoguardar()};row.appendChild(pi);
+      const u=document.createElement('span');u.className='unidad';u.textContent='W';row.appendChild(u);
+    }
+    const ci=document.createElement('input');ci.type='number';ci.min='1';ci.max='999';ci.className='cant-input';ci.value=item.cant;ci.oninput=()=>{item.cant=parseInt(ci.value)||1;actualizarResumenRecinto(rec.id);actualizarContadorRecintos();autoguardar()};row.appendChild(ci);
+    const bd=document.createElement('button');bd.className='btn-del';bd.innerHTML='×';bd.setAttribute('aria-label','Eliminar');bd.onclick=()=>eliminarItem(rec.id,tipo,item.id);row.appendChild(bd);
+    cont.appendChild(row);
+  });
+}
+
+function renderIluminacion(cont, rec){
+  rec.lumin.forEach(item=>{
+    // Row layout: tipo(1fr) | tec(1fr) | pot(68px) | W | cant(52px) | del
+    const row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:1fr 1fr 68px auto 52px auto;gap:5px;align-items:center;margin-bottom:6px';
+
+    const s1=document.createElement('select');s1.className='item-select';
+    const o1=document.createElement('option');o1.value='';o1.textContent='— tipo —';s1.appendChild(o1);
+    TIPO_LUMIN.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(o===item.tipo_eq)op.selected=true;s1.appendChild(op);});
+    s1.onchange=()=>{item.tipo_eq=s1.value;actualizarResumenRecinto(rec.id);autoguardar()};
+    row.appendChild(s1);
+
+    const s2=document.createElement('select');s2.className='item-select';
+    const o2=document.createElement('option');o2.value='';o2.textContent='— tecnología —';s2.appendChild(o2);
+    TEC_LUMIN.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(o===item.tec_lumin)op.selected=true;s2.appendChild(op);});
+    s2.onchange=()=>{item.tec_lumin=s2.value;autoguardar()};
+    row.appendChild(s2);
+
+    const pi=document.createElement('input');pi.type='number';pi.min='0';pi.step='1';pi.className='pot-input';pi.value=item.pot;pi.placeholder='W';pi.onchange=()=>{item.pot=pi.value;autoguardar()};
+    row.appendChild(pi);
+    const u=document.createElement('span');u.className='unidad';u.textContent='W';row.appendChild(u);
+
+    const ci=document.createElement('input');ci.type='number';ci.min='1';ci.max='999';ci.className='cant-input';ci.value=item.cant;ci.oninput=()=>{item.cant=parseInt(ci.value)||1;actualizarResumenRecinto(rec.id);actualizarContadorRecintos();autoguardar()};
+    row.appendChild(ci);
+
+    const bd=document.createElement('button');bd.className='btn-del';bd.innerHTML='×';bd.setAttribute('aria-label','Eliminar');bd.onclick=()=>eliminarItem(rec.id,'lumin',item.id);
+    row.appendChild(bd);
+    cont.appendChild(row);
+  });
+}
+
+function renderCuerpo(id){
+  const rec=getRec(id);
+  const card=document.getElementById('card-'+id);if(!card)return;
+  const body=card.querySelector('.recinto-body');body.innerHTML='';
+
+  const ni=document.createElement('input');ni.type='text';ni.className='nombre-input';ni.placeholder='Nombre del recinto (ej: Despacho 2ª planta)';ni.value=rec.nombre;ni.oninput=()=>{rec.nombre=ni.value;card.querySelector('.recinto-nombre').textContent=ni.value||('Recinto '+rec.num);autoguardar()};body.appendChild(ni);
+
+  // VOZ
+  const bvoz=document.createElement('button');bvoz.type='button';bvoz.className='btn-voz';
+  bvoz.innerHTML='<svg width="16" height="16" viewBox="0 0 18 18" fill="none"><rect x="6" y="1" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M3 9a6 6 0 0012 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="15" x2="9" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Dictar instalaciones por voz';
+  bvoz.onclick=()=>abrirVoz(id);body.appendChild(bvoz);
+
+  const secs=[
+    {titulo:'Iluminación',tipo:'lumin',opciones:null,pot:true,txt:'luminaria'},
+    {titulo:'Radiadores',tipo:'radiat',opciones:RADIAT,pot:false,txt:'radiador'},
+    {titulo:'Climatización',tipo:'climas',opciones:CLIMAS,pot:false,txt:'equipo de clima'},
+    {titulo:'Otros consumidores',tipo:'otros',opciones:OTROS,pot:true,txt:'consumidor'},
+  ];
+  secs.forEach(s=>{
+    const t=document.createElement('div');t.className='seccion-titulo';t.textContent=s.titulo;body.appendChild(t);
+    renderFrecuentes(body,rec,s.tipo,s.pot);
+    if(s.tipo==='lumin') renderIluminacion(body,rec);
+    else renderItemsSeccion(body,rec,s.tipo,s.opciones,s.pot);
+    const ba=document.createElement('button');ba.className='btn-anadir';ba.innerHTML=`<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Añadir ${s.txt}`;ba.onclick=()=>añadirItem(id,s.tipo);body.appendChild(ba);
+  });
+
+  const tobs=document.createElement('div');tobs.className='seccion-titulo';tobs.textContent='Observaciones';body.appendChild(tobs);
+  const oa=document.createElement('textarea');oa.className='obs-input';oa.placeholder='Notas libres: estado, incidencias, discrepancias con plano...';oa.value=rec.obs;oa.oninput=()=>{rec.obs=oa.value;autoguardar()};body.appendChild(oa);
+
+  // DUPLICAR
+  const bdup=document.createElement('button');bdup.className='btn-dup-recinto';
+  bdup.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="4" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 4V2.5A1.5 1.5 0 015.5 1H11.5A1.5 1.5 0 0113 2.5V8.5A1.5 1.5 0 0111.5 10H10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Duplicar este recinto';
+  bdup.onclick=()=>duplicarRecinto(id);body.appendChild(bdup);
+
+  const bdr=document.createElement('button');bdr.className='btn-del-card';bdr.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V3a1 1 0 011-1h2a1 1 0 011 1v1M6 7v4M8 7v4M3 4l.7 7a1 1 0 001 .9h4.6a1 1 0 001-.9L11 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Eliminar este recinto';bdr.onclick=()=>eliminarRecinto(id);body.appendChild(bdr);
+}
+
+function renderListaRecintos(){
+  const lista=document.getElementById('lista-recintos');lista.innerHTML='';
+  if(!recintos.length){lista.innerHTML='<div class="vacio"><div class="vacio-icono">🏢</div><div class="vacio-texto">Pulsa el botón para añadir<br>el primer recinto</div></div>';return;}
+  recintos.forEach(rec=>{
+    const card=document.createElement('div');card.className='recinto-card';card.id='card-'+rec.id;
+    card.innerHTML=`<div class="recinto-header" onclick="toggleRecinto('${rec.id}')"><div class="recinto-num">${rec.num}</div><div class="recinto-nombre-wrap"><div class="recinto-nombre">${rec.nombre||'Recinto '+rec.num}</div><div class="recinto-resumen">Sin elementos aún</div></div><div class="recinto-chevron"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="recinto-body"></div>`;
+    lista.appendChild(card);renderCuerpo(rec.id);actualizarResumenRecinto(rec.id);
+  });
+}
+
+/* =========== EQUIPOS GENERADORES =========== */
+function añadirGenerador(){
+  contadorG++;
+  const id='g'+Date.now();
+  const gen={id,num:contadorG,tipo:'',ubicacion:'',marca:'',modelo:'',anio:'',pot_calor:'',pot_frio:'',tiene_calor:true,tiene_frio:false,obs:''};
+  generadores.push(gen);
+  renderListaGeneradores();
+  setTimeout(()=>{
+    const card=document.getElementById('gcard-'+id);
+    if(card){card.classList.add('activo');const sel=card.querySelector('.field-select');if(sel)sel.focus();card.scrollIntoView({behavior:'smooth',block:'center'});}
+  },50);
+  actualizarContadorGeneradores();autoguardar();
+}
+
+function eliminarGenerador(id){
+  if(!confirm('¿Eliminar este equipo generador?'))return;
+  generadores=generadores.filter(g=>g.id!==id);
+  generadores.forEach((g,i)=>g.num=i+1);
+  contadorG=generadores.length;
+  renderListaGeneradores();actualizarContadorGeneradores();autoguardar();
+}
+
+function toggleGenerador(id){
+  const card=document.getElementById('gcard-'+id);
+  const era=card.classList.contains('activo');
+  document.querySelectorAll('.gen-card').forEach(c=>c.classList.remove('activo'));
+  if(!era)card.classList.add('activo');
+}
+
+function getGen(id){return generadores.find(g=>g.id===id)}
+
+function actualizarResumenGenerador(id){
+  const gen=getGen(id);
+  const card=document.getElementById('gcard-'+id);if(!card)return;
+  const partes=[];
+  if(gen.tipo)partes.push(gen.tipo);
+  if(gen.marca||gen.modelo)partes.push([gen.marca,gen.modelo].filter(Boolean).join(' '));
+  if(gen.anio)partes.push(gen.anio);
+  card.querySelector('.gen-nombre').textContent=gen.tipo||('Equipo '+gen.num);
+  card.querySelector('.gen-resumen').textContent=partes.length>1?partes.slice(1).join(' · '):'Sin datos aún';
+}
+
+function actualizarContadorGeneradores(){
+  const ng=generadores.length;
+  document.getElementById('lbl-generadores').textContent=ng+(ng===1?' equipo generador':' equipos generadores');
+}
+
+function renderGenBody(id){
+  const gen=getGen(id);
+  const card=document.getElementById('gcard-'+id);if(!card)return;
+  const body=card.querySelector('.gen-body');body.innerHTML='';
+
+  // Tipo
+  const ftipo=document.createElement('div');ftipo.className='gen-fields';
+  const dt=document.createElement('div');dt.className='gen-field full';
+  const lt=document.createElement('label');lt.className='field-label';lt.textContent='Tipo de equipo';dt.appendChild(lt);
+  const st=document.createElement('select');st.className='field-select';
+  const o0=document.createElement('option');o0.value='';o0.textContent='— seleccionar —';st.appendChild(o0);
+  TIPOS_GEN.forEach(t=>{const op=document.createElement('option');op.value=t;op.textContent=t;if(t===gen.tipo)op.selected=true;st.appendChild(op);});
+  st.onchange=()=>{gen.tipo=st.value;actualizarResumenGenerador(id);autoguardar()};dt.appendChild(st);ftipo.appendChild(dt);
+  body.appendChild(ftipo);
+
+  // Ubicación, Marca, Modelo, Año
+  const fg=document.createElement('div');fg.className='gen-fields';
+  const campos=[
+    {label:'Ubicación',key:'ubicacion',full:true,placeholder:'ej: Sala de máquinas sótano'},
+    {label:'Marca',key:'marca',placeholder:'ej: Vaillant'},
+    {label:'Modelo / referencia',key:'modelo',placeholder:'ej: ecoTEC plus 346'},
+    {label:'Año de fabricación',key:'anio',placeholder:'ej: 2015',tipo:'number'},
+  ];
+  campos.forEach(c=>{
+    const fd=document.createElement('div');fd.className='gen-field'+(c.full?' full':'');
+    const lc=document.createElement('label');lc.className='field-label';lc.textContent=c.label;fd.appendChild(lc);
+    const ic=document.createElement('input');ic.className='field-input';ic.type=c.tipo||'text';ic.placeholder=c.placeholder||'';ic.value=gen[c.key]||'';
+    ic.oninput=()=>{gen[c.key]=ic.value;actualizarResumenGenerador(id);autoguardar()};fd.appendChild(ic);fg.appendChild(fd);
+  });
+  body.appendChild(fg);
+
+  // Potencia
+  const tp=document.createElement('div');tp.className='seccion-titulo';tp.textContent='Potencia';body.appendChild(tp);
+
+  const pc=document.createElement('div');pc.className='pot-checks';
+  const chk=(label,key)=>{
+    const lw=document.createElement('label');lw.className='pot-check';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=gen[key];
+    cb.onchange=()=>{gen[key]=cb.checked;renderPotInputs();autoguardar()};
+    lw.appendChild(cb);lw.appendChild(document.createTextNode(' '+label));return lw;
+  };
+  pc.appendChild(chk('Calor','tiene_calor'));
+  pc.appendChild(chk('Frío','tiene_frio'));
+  body.appendChild(pc);
+
+  const piCont=document.createElement('div');piCont.id='pot-cont-'+id;piCont.className='pot-inputs';body.appendChild(piCont);
+
+  function renderPotInputs(){
+    piCont.innerHTML='';
+    if(gen.tiene_calor){
+      const pr=document.createElement('div');pr.className='pot-row';
+      const lp=document.createElement('label');lp.className='field-label';lp.textContent='Potencia calor (kW)';pr.appendChild(lp);
+      const ip=document.createElement('input');ip.className='field-input';ip.type='number';ip.min='0';ip.step='0.1';ip.placeholder='kW';ip.value=gen.pot_calor||'';
+      ip.oninput=()=>{gen.pot_calor=ip.value;autoguardar()};pr.appendChild(ip);piCont.appendChild(pr);
+    }
+    if(gen.tiene_frio){
+      const pr=document.createElement('div');pr.className='pot-row';
+      const lp=document.createElement('label');lp.className='field-label';lp.textContent='Potencia frío (kW)';pr.appendChild(lp);
+      const ip=document.createElement('input');ip.className='field-input';ip.type='number';ip.min='0';ip.step='0.1';ip.placeholder='kW';ip.value=gen.pot_frio||'';
+      ip.oninput=()=>{gen.pot_frio=ip.value;autoguardar()};pr.appendChild(ip);piCont.appendChild(pr);
+    }
+  }
+  renderPotInputs();
+
+  // Observaciones
+  const tobs=document.createElement('div');tobs.className='seccion-titulo';tobs.textContent='Observaciones';body.appendChild(tobs);
+  const oa=document.createElement('textarea');oa.className='field-textarea';oa.style.marginTop='4px';oa.placeholder='Estado, antigüedad estimada, incidencias, nº de serie...';oa.value=gen.obs||'';oa.oninput=()=>{gen.obs=oa.value;autoguardar()};body.appendChild(oa);
+
+  // Eliminar
+  const bdg=document.createElement('button');bdg.className='btn-del-card';bdg.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V3a1 1 0 011-1h2a1 1 0 011 1v1M6 7v4M8 7v4M3 4l.7 7a1 1 0 001 .9h4.6a1 1 0 001-.9L11 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Eliminar este equipo generador';bdg.onclick=()=>eliminarGenerador(id);body.appendChild(bdg);
+}
+
+function renderListaGeneradores(){
+  const lista=document.getElementById('lista-generadores');lista.innerHTML='';
+  if(!generadores.length){lista.innerHTML='<div class="vacio"><div class="vacio-icono">⚙️</div><div class="vacio-texto">Añade calderas, enfriadoras,<br>unidades exteriores, climatizadoras...</div></div>';return;}
+  generadores.forEach(gen=>{
+    const card=document.createElement('div');card.className='gen-card';card.id='gcard-'+gen.id;
+    card.innerHTML=`<div class="gen-header" onclick="toggleGenerador('${gen.id}')"><div class="gen-num">${gen.num}</div><div class="gen-nombre-wrap"><div class="gen-nombre">${gen.tipo||'Equipo '+gen.num}</div><div class="gen-resumen">Sin datos aún</div></div><div class="gen-chevron"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="gen-body"></div>`;
+    lista.appendChild(card);renderGenBody(gen.id);actualizarResumenGenerador(gen.id);
+  });
+}
+
+/* =========== EXPORTAR CSV =========== */
+function generarCSV(){
+  const proy=document.getElementById('inp-proyecto').value.trim()||'sin-proyecto';
+  const limpiar=s=>(s||'').replace(/;/g,',').replace(/\n/g,' ');
+
+  const lineasR=['=== INVENTARIO POR RECINTOS ===','Proyecto;Recinto nº;Nombre recinto;Categoría;Tipo luminaria / equipo;Tecnología / lámpara;Cantidad;Potencia unit. (W);Observaciones recinto'];
+  recintos.forEach(rec=>{
+    const nom=limpiar(rec.nombre||'Recinto '+rec.num);
+    const obs=limpiar(rec.obs);
+    if(!rec.lumin.length&&!rec.radiat.length&&!rec.climas.length&&!rec.otros.length){
+      lineasR.push([proy,rec.num,nom,'—','—','—',0,'—',obs].join(';'));
+    } else {
+      rec.lumin.forEach(item=>lineasR.push([proy,rec.num,nom,'Iluminación',limpiar(item.tipo_eq)||'—',limpiar(item.tec_lumin)||'—',item.cant||1,item.pot||'—',obs].join(';')));
+      rec.radiat.forEach(item=>lineasR.push([proy,rec.num,nom,'Radiadores',limpiar(item.tipo_eq)||'—','—',item.cant||1,'—',obs].join(';')));
+      rec.climas.forEach(item=>lineasR.push([proy,rec.num,nom,'Climatización',limpiar(item.tipo_eq)||'—','—',item.cant||1,'—',obs].join(';')));
+      rec.otros.forEach(item=>lineasR.push([proy,rec.num,nom,'Otros consumidores',limpiar(item.tipo_eq)||'—','—',item.cant||1,item.pot||'—',obs].join(';')));
+    }
+  });
+
+  const lineasG=['','=== EQUIPOS GENERADORES ===','Proyecto;Nº;Tipo equipo;Ubicación;Marca;Modelo;Año;Potencia calor (kW);Potencia frío (kW);Observaciones'];
+  generadores.forEach(gen=>{
+    lineasG.push([proy,gen.num,limpiar(gen.tipo)||'—',limpiar(gen.ubicacion)||'—',limpiar(gen.marca)||'—',limpiar(gen.modelo)||'—',gen.anio||'—',gen.tiene_calor?(gen.pot_calor||'—'):'—',gen.tiene_frio?(gen.pot_frio||'—'):'—',limpiar(gen.obs)||'—'].join(';'));
+  });
+
+  return [...lineasR,...lineasG].join('\n');
+}
+
+function descargarCSV(){
+  const proy=(document.getElementById('inp-proyecto').value.trim()||'auditoria').replace(/\s+/g,'-').replace(/[^a-zA-Z0-9_\-áéíóúñÁÉÍÓÚÑ]/g,'');
+  const fecha=new Date().toISOString().slice(0,10);
+  const csv=generarCSV();
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`nasei-auditoria-${proy}-${fecha}.csv`;
+  a.click();URL.revokeObjectURL(a.href);
+  const btn=document.getElementById('btn-csv');
+  btn.textContent='✓ Descargado';setTimeout(()=>btn.textContent='Descargar CSV',2000);
+}
+
+function abrirExportar(){
+  actualizarInfoSesion();
+  document.getElementById('modal-exportar').classList.add('visible');
+}
+function cerrarExportar(){document.getElementById('modal-exportar').classList.remove('visible')}
+document.getElementById('modal-exportar').addEventListener('click',e=>{if(e.target===document.getElementById('modal-exportar'))cerrarExportar()});
+
+/* =========== MOTOR DE VOZ =========== */
+let vozRecId=null, recognition=null, vozItemsParsed=[];
+
+const VOZ_MAPA={
+  lumin:{
+    tipos:{
+      'downlight':['Downlight'],'down light':['Downlight'],
+      'panel':['Pantalla 60×60','Pantalla 60×120'],
+      '60x60':['Pantalla 60×60'],'60 60':['Pantalla 60×60'],'60por60':['Pantalla 60×60'],
+      '60x120':['Pantalla 60×120'],'30x60':['Pantalla 30×60'],'30x120':['Pantalla 30×120'],
+      'estanca':['Estanca'],'estanco':['Estanca'],
+      'aplique':['Aplique pared'],
+      'campana':['Campana industrial'],
+      'proyector':['Proyector/foco'],'foco':['Proyector/foco'],
+      'tira':['Tira/banda'],'banda':['Tira/banda'],
+      'regleta':['Fluorescente regleta'],
+      'bombilla':['Bombilla (casquillo)'],
+      'luminaria':null,'luz':null,'lámpara':null,'lampara':null
+    },
+    tec:{
+      'led':['LED'],
+      'fluorescente':['Fluorescente 2×36W'],'tubo':['Fluorescente 2×36W'],
+      '1x18':['Fluorescente 1×18W'],'2x18':['Fluorescente 2×18W'],'4x18':['Fluorescente 4×18W'],
+      '1x36':['Fluorescente 1×36W'],'2x36':['Fluorescente 2×36W'],'2x58':['Fluorescente 2×58W'],
+      '3x36':['Fluorescente 3×36W'],'2x26':['Fluorescente 2×26W'],'1x26':['Fluorescente 1×26W'],
+      'bajo consumo':['BC (bajo consumo)'],'bc':['BC (bajo consumo)'],
+      'incandescente':['Incandescente'],
+      'halógeno':['Halógeno'],'halogeno':['Halógeno'],
+      'sodio':['Vapor de sodio'],'mercurio':['Vapor de mercurio'],
+    }
+  },
+  radiat:{
+    tipos:{
+      'hierro':['Radiador de agua (hierro)'],
+      'aluminio':['Radiador de agua (aluminio)'],
+      'panel':['Radiador de agua (panel)'],
+      'toallero':['Toallero'],
+      'radiador':null
+    }
+  },
+  climas:{
+    tipos:{
+      'split mural':['Split mural'],'split':['Split mural'],
+      'cassette':['Split cassette'],'casete':['Split cassette'],
+      'conductos':['Split conductos'],
+      'fancoil':['Fancoil'],'fan coil':['Fancoil'],
+      'uta':['UTA/UTAW'],'utaw':['UTA/UTAW'],'climatizadora':['UTA/UTAW'],
+      'bomba de calor':['Bomba de calor conductos'],
+      'vrf':['VRF/VRV interior'],'vrv':['VRF/VRV interior'],
+      'radiador eléctrico':['Radiador eléctrico'],'electrico':['Radiador eléctrico'],
+      'suelo radiante':['Suelo radiante eléctrico'],
+      'unidad interior':null,'interior':null
+    }
+  },
+  otros:{
+    tipos:{
+      'ordenador':['Ordenador de sobremesa'],'pc':['Ordenador de sobremesa'],'sobremesa':['Ordenador de sobremesa'],
+      'portátil':['Ordenador portátil'],'portatil':['Ordenador portátil'],'laptop':['Ordenador portátil'],
+      'monitor':['Monitor'],'pantalla':['Monitor'],
+      'impresora':['Impresora'],
+      'fotocopiadora':['Fotocopiadora'],'copiadora':['Fotocopiadora'],
+      'servidor':['Servidor/NAS'],'nas':['Servidor/NAS'],
+      'máquina de café':['Máquina de café'],'cafetera':['Cafetera eléctrica'],
+      'frigorífico':['Frigorífico'],'nevera':['Frigorífico'],
+      'microondas':['Microondas'],
+      'televisión':['Televisión'],'tv':['Televisión'],'tele':['Televisión'],
+      'proyector':['Pantalla/proyector'],
+      'motor':['Motor / bomba'],'bomba':['Motor / bomba'],
+      'compresor':['Compresor'],
+    }
+  }
+};
+
+function parseVoz(texto){
+  const t=texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const items=[];
+
+  // Extraer cantidad: "tres", "3", "dos"...
+  const NUMS={'un':1,'una':1,'dos':2,'tres':3,'cuatro':4,'cinco':5,'seis':6,'siete':7,'ocho':8,'nueve':9,'diez':10};
+  function extraerCant(s){
+    const m=s.match(/\b(\d+)\b/);if(m)return parseInt(m[1]);
+    for(const[w,v] of Object.entries(NUMS)){if(s.includes(w))return v;}
+    return 1;
+  }
+
+  // Extraer potencia: "18w", "18 vatios", "18 watios"
+  function extraerPot(s){
+    const m=s.match(/(\d+)\s*(?:w|vatios?|watios?)\b/i);return m?m[1]:'';
+  }
+
+  // Detectar categoría y tipo
+  function detectar(s){
+    // Orden: probar por categoría con palabras clave
+    for(const [cat,datos] of Object.entries(VOZ_MAPA)){
+      for(const [kw,opciones] of Object.entries(datos.tipos)){
+        if(s.includes(kw)){
+          const tipo_eq=opciones?opciones[0]:null;
+          const cant=extraerCant(s);
+          const pot=extraerPot(s);
+          let tec_lumin='';
+          if(cat==='lumin'){
+            for(const[tw,tops] of Object.entries(VOZ_MAPA.lumin.tec)){
+              if(s.includes(tw)){tec_lumin=tops[0];break;}
+            }
+          }
+          return {cat,tipo_eq,tec_lumin,cant,pot,texto_orig:texto};
+        }
+      }
+    }
+    return null;
+  }
+
+  // Dividir el texto en posibles items por conectores
+  const fragmentos=t.split(/\s*(?:,|y también|también|además|más|;)\s*/);
+  fragmentos.forEach(f=>{
+    const r=detectar(f.trim());
+    if(r)items.push(r);
+  });
+
+  // Si no se dividió pero hay resultado global
+  if(!items.length){
+    const r=detectar(t);
+    if(r)items.push(r);
+  }
+
+  return items;
+}
+
+function abrirVoz(recId){
+  vozRecId=recId;
+  vozItemsParsed=[];
+  const rec=getRec(recId);
+  document.getElementById('voz-titulo').textContent='🎙️ '+(rec.nombre||'Recinto '+rec.num);
+  document.getElementById('voz-resultado').innerHTML='<div class="voz-estado">Pulsa el micrófono y habla</div>';
+  document.getElementById('btn-voz-confirmar').disabled=true;
+  document.getElementById('btn-mic').classList.remove('escuchando');
+  document.getElementById('btn-mic-txt').textContent='Pulsar para hablar';
+  document.getElementById('modal-voz').classList.add('visible');
+}
+
+function cerrarVoz(){
+  if(recognition){try{recognition.stop();}catch(e){}}
+  document.getElementById('modal-voz').classList.remove('visible');
+  vozRecId=null;vozItemsParsed=[];
+}
+
+function toggleVoz(){
+  const btn=document.getElementById('btn-mic');
+  if(btn.classList.contains('escuchando')){
+    try{recognition.stop();}catch(e){}
+    return;
+  }
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    document.getElementById('voz-resultado').innerHTML='<div class="voz-estado" style="color:var(--rojo)">⚠️ Este navegador no soporta reconocimiento de voz. Usa Chrome en Android.</div>';
+    return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();
+  recognition.lang='es-ES';recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.continuous=false;
+
+  btn.classList.add('escuchando');
+  document.getElementById('btn-mic-txt').textContent='Escuchando... (toca para parar)';
+  document.getElementById('voz-estado').textContent='🎙️ Escuchando...';
+
+  recognition.onresult=(e)=>{
+    const transcript=Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('voz-estado').textContent='"'+transcript+'"';
+    if(e.results[0].isFinal){
+      procesarTranscripcion(transcript);
+    }
+  };
+
+  recognition.onerror=(e)=>{
+    btn.classList.remove('escuchando');
+    document.getElementById('btn-mic-txt').textContent='Pulsar para hablar';
+    const msgs={
+      'not-allowed':'Sin permiso de micrófono. Actívalo en Chrome > Configuración.',
+      'no-speech':'No se detectó voz. Intenta de nuevo.',
+      'network':'Error de red.',
+    };
+    document.getElementById('voz-resultado').innerHTML=`<div class="voz-estado" style="color:var(--rojo)">⚠️ ${msgs[e.error]||'Error: '+e.error}</div>`;
+  };
+
+  recognition.onend=()=>{
+    btn.classList.remove('escuchando');
+    document.getElementById('btn-mic-txt').textContent='Pulsar para hablar de nuevo';
+  };
+
+  recognition.start();
+}
+
+function procesarTranscripcion(texto){
+  const items=parseVoz(texto);
+  vozItemsParsed=items;
+
+  const res=document.getElementById('voz-resultado');
+  const confirmar=document.getElementById('btn-voz-confirmar');
+
+  if(!items.length){
+    res.innerHTML=`<div class="voz-transcripcion">"${texto}"</div><div class="voz-estado" style="color:var(--amber)">⚠️ No se reconocieron elementos. Intenta de nuevo con más detalle.</div>`;
+    confirmar.disabled=true;
+    return;
+  }
+
+  const CAT_LABEL={lumin:'Iluminación',radiat:'Radiadores',climas:'Climatización',otros:'Otros'};
+  const CAT_ICO={lumin:'💡',radiat:'🔥',climas:'❄️',otros:'🔌'};
+
+  let html=`<div class="voz-transcripcion">"${texto}"</div><div class="voz-items">`;
+  items.forEach(item=>{
+    const ok=!!item.tipo_eq;
+    const desc=item.tipo_eq
+      ?(item.tec_lumin?`${item.tipo_eq} · ${item.tec_lumin}`:item.tipo_eq)
+      :'Tipo no identificado — se añadirá en blanco';
+    const pot=item.pot?` · ${item.pot}W`:'';
+    html+=`<div class="voz-item ${ok?'ok':'warn'}">
+      <span class="voz-item-ico">${CAT_ICO[item.cat]}</span>
+      <div class="voz-item-txt"><strong>${item.cant}× ${desc}${pot}</strong>${CAT_LABEL[item.cat]}</div>
+    </div>`;
+  });
+  html+='</div>';
+  res.innerHTML=html;
+  confirmar.disabled=false;
+}
+
+function confirmarVoz(){
+  if(!vozRecId||!vozItemsParsed.length)return;
+  const rec=getRec(vozRecId);
+  vozItemsParsed.forEach(item=>{
+    if(item.cat==='lumin'){
+      rec.lumin.push({id:'i'+Date.now()+Math.random(),tipo_eq:item.tipo_eq||'',tec_lumin:item.tec_lumin||'',cant:item.cant,pot:item.pot});
+    } else if(item.cat==='radiat'){
+      rec.radiat.push({id:'i'+Date.now()+Math.random(),tipo_eq:item.tipo_eq||'',cant:item.cant,pot:''});
+    } else if(item.cat==='climas'){
+      rec.climas.push({id:'i'+Date.now()+Math.random(),tipo_eq:item.tipo_eq||'',cant:item.cant,pot:''});
+    } else if(item.cat==='otros'){
+      rec.otros.push({id:'i'+Date.now()+Math.random(),tipo_eq:item.tipo_eq||'',cant:item.cant,pot:item.pot});
+    }
+  });
+  renderCuerpo(vozRecId);actualizarResumenRecinto(vozRecId);actualizarContadorRecintos();autoguardar();
+  cerrarVoz();
+}
+
+document.getElementById('modal-voz').addEventListener('click',e=>{if(e.target===document.getElementById('modal-voz'))cerrarVoz()});
+(function init(){
+  const d=cargarLocal();
+  if(d){
+    renderListaRecintos();renderListaGeneradores();
+    actualizarContadorRecintos();actualizarContadorGeneradores();
+    const dot=document.getElementById('save-dot');
+    const lbl=document.getElementById('save-label');
+    dot.className='save-dot';lbl.textContent='guardado';
+  } else {
+    document.getElementById('save-label').textContent='sin guardar';
+  }
+  // guardar al cerrar / salir
+  window.addEventListener('beforeunload',()=>guardarLocal());
+  window.addEventListener('pagehide',()=>guardarLocal());
+  window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')guardarLocal();});
+  // registrar service worker para PWA offline
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
